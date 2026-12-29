@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cyber and Digital Network Intelligence for Equity Markets: What a Multivariate Anomaly Detector Recovers, and Why Its Cryptanalytic Half Does Not Transfer</title>
+<link rel="stylesheet" href="ieee.css">
+</head>
+<body>
+
+<div id="titleblock">
+  <h1>Cyber and Digital Network Intelligence for Equity Markets</h1>
+  <p class="sub">What a Multivariate Anomaly Detector Recovers from a Dependency Network of 78 US Equities, and Why Its Cryptanalytic Half Does Not Transfer</p>
+  <p class="author">Hero Ozagho</p>
+  <p class="affil">Founder and CEO, Ozagho Innovations LLC, Irvine, California<br>
+  ORCID 0009-0005-2220-325X &middot; <a href="mailto:info@ozaghoinnovations.com">info@ozaghoinnovations.com</a></p>
+</div>
+
+<div id="abstract">
+<p class="noindent"><span class="lead">Abstract&mdash;</span>Cyber and digital network intelligence joins two
+kinds of inference under one name. One is statistical: a baseline of normal telemetry is estimated and an
+observation is judged by how many standard deviations of multivariate distance separates it from that
+baseline. The other is algebraic: with the private exponent in hand, a ciphertext inverts to its plaintext
+exactly by modular exponentiation. This paper carries both to a market. The dependency network of 78 US
+equities over 2,513 trading days is summarised each day by ten features &mdash; seven properties of the
+correlation graph, three activity levels &mdash; and a Mahalanobis detector is fitted to a baseline and run out
+of sample, against criteria and predictions registered before the first run. Six results. The nominal
+threshold is wrong by an order of magnitude: on surrogate panels containing no joint structure, the
+chi-squared threshold intended to fire on 1% of days fires on 11.7%, and autocorrelation alone, with
+multivariate normality otherwise exact, inflates it 87-fold. The ten features are very nearly one feature;
+62% of their variance lies in a single direction, the correlation matrix has condition number 13,873, and the
+unshrunk sample covariance is rank-deficient on 37% of clean panels, so it has no usable null at all.
+Detection needs a displacement of about five Mahalanobis units before 80% of anomalies are caught at a 1%
+false-positive rate, while mere detectability arrives at two. Against anomalies that change dependence rather
+than location &mdash; the geometry a market stress episode actually has &mdash; a per-feature detector is
+exactly blind, with AUC between 0.44 and 0.51, and the textbook one-sided test can be not weak but
+<em>wrong-signed</em>, reaching AUC 0.241 in one realistic baseline geometry; scoring both tails against the
+surrogate null repairs it to 0.639. On the real panel the entire apparatus is beaten decisively by one number:
+a rolling standard deviation separates drawdown-stress days at AUC 0.892, where the ten-feature detector
+reaches 0.556 and the seven graph features alone reach 0.510, which is chance. Flags are coincident with
+volatility rather than leading it, and carry no forward return information at any horizon tested. Against
+this, the decryption identity recovers the plaintext in 600 of 600 trials across three key sizes, at an error
+of exactly zero. The gap between that zero and the detector's 46% error rate is not a gap in estimator
+quality. It is the difference between inverting a bijection whose key is held and ranking observations drawn
+from overlapping distributions, and no amount of the second becomes the first.</p>
+</div>
+
+<div id="cols">
+
+<h2>I. Introduction</h2>
+
+<p class="noindent">The phrase <em>decoding the market</em> is doing real work in how quantitative finance
+describes itself, and it is worth asking what the metaphor promises. In its home discipline, decoding is
+exact. A ciphertext under RSA has one preimage; the holder of the private exponent recovers it by a single
+modular exponentiation, with no residual error and no confidence interval. When the same word is applied to a
+price series, it imports that promise into a setting where nothing like it is available.</p>
+
+<p>Cyber and digital network intelligence is a useful place to examine the confusion, because the discipline
+genuinely contains both kinds of inference and keeps them in adjacent chapters of the same manual. The
+statistical half watches traffic: a baseline of normal behaviour is estimated over many variables at once, and
+an observation is flagged by how far it sits from that baseline in the metric the baseline's own covariance
+defines. The algebraic half breaks or reads encrypted content, and where the key is available that reading is
+exact. Practitioners move between the two halves fluently. Models of markets borrow the vocabulary of both
+and the error bars of neither.</p>
+
+<p>This paper applies both halves to the same panel and reports what each delivers. The statistical half is
+carried over in full: the dependency network among 78 US equities is measured each day, summarised as a
+ten-dimensional feature vector, and subjected to exactly the detector the manual prescribes. The algebraic
+half is carried over as far as it can be carried, which is not far, and the paper's contribution there is to
+say precisely where it stops and to measure the cost of the stop rather than assert it.</p>
+
+<p>The study is the seventh in a series applying the mathematical model of one intelligence discipline at a
+time to the same equity universe, and it inherits that series' working rule: criteria and predictions are
+registered before any run, and failures are reported alongside successes. Of six predictions registered here,
+three held, one held in direction while its stated bound failed badly, and two failed. Two of the study's
+more useful findings were not predicted at all.</p>
+
+<h2>II. Related Work</h2>
+
+<p class="noindent">The Mahalanobis distance [1]</span> as a multivariate outlier statistic
+is old, and its application to financial returns is not new either. Chow, Jacquier, Kritzman and Lowry
+[2]</span> used it to separate quiet from turbulent return regimes, and Kritzman and Li
+[3]</span> developed the construction into a financial turbulence index computed directly
+on asset returns. The absorption ratio of Kritzman, Li, Page and Rigobon [4]</span>,
+which measures the share of variance explained by a small number of principal components, is one of the ten
+features used here. The present study differs from that line in its unit of observation and in what it is
+willing to conclude. Turbulence indices are computed on returns; the detector here is computed on the state
+of the dependency graph among the returns, which is the natural translation of network telemetry, and the
+paper's central empirical finding is that the elaboration does not pay.</p>
+
+<p>On the cyber side, the statistical intrusion-detection model descends from Denning
+[5]</span>, and the modern survey literature [6]</span> treats
+multivariate distance from a profile as one of the standard families. The reference distributions that the
+statistic requires when the baseline is estimated rather than known come from Hotelling
+[7]</span> and Wilks [8]</span>, and are, in the experience behind this
+paper, the part of the recipe most often skipped. Ledoit and Wolf [9]</span> supply the
+shrinkage without which the covariance of these particular features cannot be inverted at all.</p>
+
+<p>That financial correlation matrices are largely noise at realistic sample sizes is established
+[10]</span>[11]</span>, and the correlation network itself has a
+literature of its own [12]</span>[13]</span>. The surrogate-data method
+used throughout for calibration is that of Theiler and colleagues [14]</span>. The
+decryption identity is from Rivest, Shamir and Adleman [15]</span>; this paper uses it in
+its textbook form only, and makes no claim of any kind about key recovery.</p>
+
+<h2>III. The Two Halves, Stated</h2>
+
+<p class="noindent">The statistical half is the squared Mahalanobis distance of an observed feature vector
+from a baseline:</p>
+
+<p class="eq">D<sub>M</sub>(x)<sup>2</sup> = (x &minus; m)<sup>T</sup> S<sup>&minus;1</sup> (x &minus; m)</p>
+
+<p class="noindent">with <em>x</em> the observed feature vector, <em>m</em> the baseline mean and <em>S</em>
+the baseline covariance of normal telemetry. The algebraic half is the decryption identity:</p>
+
+<p class="eq">M = C<sup>d</sup> (mod n)</p>
+
+<p class="noindent">with <em>M</em> the plaintext, <em>C</em> the ciphertext, <em>d</em> the private exponent
+and <em>n</em> the modulus. The second expression assumes the private exponent is already held. It is the
+standard identity taught in any first course in cryptography, it says nothing about how a private exponent
+might be derived, and this paper addresses no such question.</p>
+
+<p>Writing them side by side makes the asymmetry visible before any data is touched. The first is a
+<em>ranking</em> statistic: it orders observations by implausibility under an estimated model and leaves the
+decision to a threshold. The second is an <em>inversion</em>: it returns the unique preimage and leaves
+nothing to a threshold. Section VIII returns to what the second requires and which of those requirements a
+price series can meet.</p>
+
+<h3>A. The reference distribution is not optional</h3>
+
+<p class="noindent">Under multivariate normality with <em>m</em> and <em>S</em> known,
+D<sub>M</sub><sup>2</sup> follows a chi-squared distribution on <em>p</em> degrees of freedom, and that is the
+threshold almost always used. It is almost always the wrong one, because the baseline is estimated. For an
+observation that was itself part of the baseline of <em>n</em> points,</p>
+
+<p class="eq">n D<sup>2</sup> / (n &minus; 1)<sup>2</sup> &nbsp;&sim;&nbsp; Beta(p/2, (n &minus; p &minus; 1)/2)</p>
+
+<p class="noindent">and for an observation held out of it, which is the operational case,</p>
+
+<p class="eq">n(n &minus; p) D<sup>2</sup> / [p(n + 1)(n &minus; 1)] &nbsp;&sim;&nbsp; F(p, n &minus; p)</p>
+
+<p class="noindent">All three are reported throughout. None of them is used to decide anything about a real
+day, for reasons Section V establishes.</p>
+
+<h2>IV. Data and Network State</h2>
+
+<p class="noindent">The panel is daily closing prices for the equity universe shared with the companion
+studies, from 12 December 2016 to 11 December 2026, 2,513 trading days of log returns. Of 84 symbols, one is
+an index product, one is unresolved at the data source, and four more have incomplete histories; the 78 names
+with a complete record are kept. Because every feature here is a cross-sectional quantity, a name that
+appears partway through would change the number of nodes mid-sample and move every graph statistic for
+reasons that have nothing to do with the market. Dropping them removes exactly the names with the most
+unusual histories, and that cost is stated rather than imputed away.</p>
+
+<p>A day is summarised by the dependency network over a trailing 63-day window, dated by the window's last
+day so that no row uses information from after its own date. Seven features are properties of the correlation
+graph &mdash; mean absolute correlation, the absorption ratio, the second eigenvalue share, the dispersion of
+pairwise correlations, the density of the graph thresholded at |&rho;| &gt; 0.5, the Gini coefficient of node
+degree in that graph, and edge turnover against the preceding window. Three are activity levels, the market
+analogue of traffic volume: cross-sectional dispersion, mean absolute return, and tail coincidence, the mean
+fraction of names simultaneously below &minus;1.645 times the dispersion they carried into the window. The
+first 126 days are consumed by the window and its turnover reference, leaving 2,388 feature rows. The
+baseline is the first 500; the remaining 1,888 are out of sample.</p>
+
+<p>Two properties of this construction govern everything that follows and are stated here rather than
+discovered later. First, the windows overlap, so consecutive rows share 62 of 63 days and the feature series
+have lag-one autocorrelation between 0.94 and 0.999. The effective number of independent observations is a
+small fraction of 2,388. Second, the correlation matrix is rank-deficient by construction &mdash; 78 names,
+63 days &mdash; so the absorption ratio is biased upward by the dimension-to-sample ratio alone and is never
+interpreted against zero, only against what the same estimator returns on surrogates of the same shape.</p>
+
+<h3>A. An earlier version of one feature was constant</h3>
+
+<p class="noindent">Tail coincidence was first defined against the window's own fifth percentile. That
+feature has zero variance by construction: a fixed quantile of a window is the same fraction of that window
+whatever the window contains, and it duly returned 0.0635 on all 2,388 days. It is recorded here because the
+error is invisible in the formula and obvious in the standard deviation, and because a constant column is the
+fastest route to a singular covariance and a detector that fires with great confidence on nothing. The
+feature is now measured against the <em>preceding</em> window's dispersion, which is causal and varies between
+0.008 and 0.164.</p>
+
+<h2>V. Calibration: What the Nominal Threshold Costs</h2>
+
+<p class="noindent">The question is how often the machinery fires on data containing no anomalies. It is
+answered three times, in increasing order of realism, and the answers are in Fig. 1.</p>
+
+<figure>
+  <img src="figs/fig1_calibration.png" alt="Achieved false-positive rate against a nominal one percent, for Gaussian and surrogate settings">
+  <figcaption><span class="lbl">Fig. 1.</span> Achieved false-positive rate against a nominal 1%. Left:
+independent Gaussian features meet the nominal rate; AR(1) dependence destroys it, and more baseline does not
+repair it. Right: the real feature pipeline run on 120 phase-randomised panels, which contain no joint
+structure and therefore no anomalies.</figcaption>
+</figure>
+
+<p>On independent Gaussian features the F threshold achieves 0.0100 to 0.0113 against a nominal 0.01, which
+confirms the implementation rather than establishing anything. Introducing AR(1) dependence with multivariate
+normality otherwise exact raises the achieved rate to 0.088 at &rho; = 0.9 and 0.871 at &rho; = 0.99, both at
+a 500-point baseline. At &rho; = 0.99 the nominal 1% test rejects 87% of clean observations. Raising the
+baseline to 1,000 points lowers it to 73%, which is to say that the problem is not sample size.</p>
+
+<p>On 120 phase-randomised panels put through the real feature pipeline &mdash; same non-normality, same
+overlap, every name's own spectrum preserved, all cross-sectional structure destroyed &mdash; the chi-squared
+threshold intended for 1% fires on 11.7% of out-of-sample days under Ledoit-Wolf shrinkage and 16.4% under
+the sample covariance. <strong>The registered prediction was an inflation factor of at least five. It
+held.</strong> The graph features alone are the best behaved at 5.8&times;, which is still not a usable test.</p>
+
+<p>These inflation factors are why every threshold applied to a real day in this paper is read off the
+surrogate distribution instead.</p>
+
+<h3>A. The feature set is very nearly one feature</h3>
+
+<p class="noindent">Fitting the baseline exposed something not anticipated. The ten features differ in scale
+by three orders of magnitude, and their covariance, taken directly, is numerically singular while remaining of
+full rank; all computation here is therefore done in units of baseline standard deviation, which leaves the
+Mahalanobis distance unchanged in exact arithmetic and makes it computable in floating point.</p>
+
+<p>With that done, the conditioning is still severe and now meaningfully so. The feature correlation matrix
+has condition number 13,873. Its leading eigenvector carries 62% of the variance and its first three carry
+87%. Mean absolute correlation and the absorption ratio correlate at 0.998; edge density joins them at 0.98
+and degree Gini at &minus;0.97. Only edge turnover is substantially independent of the rest (Fig. 2).</p>
+
+<figure>
+  <img src="figs/fig2_collinearity.png" alt="Eigenvalue shares and correlation matrix of the ten network features">
+  <figcaption><span class="lbl">Fig. 2.</span> Left: eigenvalue shares of the feature correlation matrix, with
+the cumulative curve. Right: the correlation matrix itself. Seven graph statistics, chosen to describe
+different aspects of a network, substantially measure one thing.</figcaption>
+</figure>
+
+<p>The practical consequence is immediate: on 44 of 120 clean surrogate panels the unshrunk sample covariance
+of these features cannot be inverted at all. An estimator that fails to fit on 37% of clean data has no
+false-positive rate to report, and substituting a pseudo-inverse would manufacture one &mdash; a
+near-degenerate direction makes every distance along it enormous, and the detector then flags noise with
+great confidence. Shrinkage is accordingly treated here as a precondition and not a refinement, and
+Ledoit-Wolf is the primary estimator for every subsequent result.</p>
+
+<h2>VI. What the Detector Finds When the Anomalies Are Planted</h2>
+
+<p class="noindent">Half of this study has ground truth. Baselines are drawn with the real feature
+covariance, and anomalies are planted in two geometries: a <em>mean shift</em> of known Mahalanobis
+displacement, which is the case the formula is written for, and a <em>covariance inflation</em>, in which no
+feature's marginal distribution changes at all and only the dependence between them tightens. The second is
+what a market stress episode actually looks like and is the harder case. Thresholds are calibrated on a
+held-out clean sample, never on a nominal distribution, so no power figure below is inflated by Section V's
+miscalibration. Criteria were fixed in advance: <em>detected</em> at a true-positive rate of 0.80 at 1%
+false positives, <em>detectable</em> at AUC 0.70.</p>
+
+<figure>
+  <img src="figs/fig3_power.png" alt="AUC and true-positive rate against anomaly magnitude for three covariance estimators">
+  <figcaption><span class="lbl">Fig. 3.</span> AUC (solid, circles) and true-positive rate at a 1% false-positive
+rate (dashed, squares), against anomaly magnitude, for three covariance estimators. Green lines mark the
+pre-registered criteria.</figcaption>
+</figure>
+
+<p>Against a mean shift, detectability arrives at a separation of 2.0 (AUC 0.70) and detection does not
+arrive until 5.0 (TPR 0.80). At a separation of 3.0, a displacement most practitioners would call large, the
+detector catches 23% of anomalies at a usable threshold while ranking them at AUC 0.84. The distance between
+<em>detectable</em> and <em>detected</em> is the distance between a statistic that knows something and an
+alert queue an analyst can work, and the two are separated here by a factor of more than two in separation.</p>
+
+<p>Against covariance inflation the diagonal estimator &mdash; which keeps every feature's variance and
+discards every covariance, and is therefore exactly the detector obtained from per-feature z-scores &mdash;
+returns AUC between 0.44 and 0.51 at every magnitude tested, including magnitudes whose expected squared
+distance is ten times the baseline's. <strong>The registered prediction was AUC below 0.60. It held.</strong>
+This is the clearest result in the study and it is the one that justifies the multivariate machinery at all:
+against the anomaly geometry markets actually produce, a per-feature detector is not weak, it is blind.</p>
+
+<p>The same comparison also confirms the registered prediction that inflation is harder than displacement at
+matched expected distance. At an expected squared distance near 16.5, a mean shift reaches AUC 0.773 and an
+inflation reaches 0.654.</p>
+
+<h3>A. An unregistered finding: the test can point the wrong way</h3>
+
+<p class="noindent">The diagonal estimator's AUC falls <em>below</em> 0.50 at the larger inflation factors,
+and in the second baseline geometry tested &mdash; correlations decaying as 0.7<sup>|i&minus;j|</sup>,
+a generic dependent baseline rather than this panel's particular one &mdash; the full Ledoit-Wolf detector
+reaches AUC 0.241 against an inflation of 0.5. That is not weak detection. A statistic at 0.241 carries as
+much information as one at 0.759 and is being read with the sign reversed.</p>
+
+<p>The mechanism is not mysterious once stated. The expected squared distance of an inflated sample is
+tr(S<sup>&minus;1</sup>S<sub>anom</sub>), and whether that exceeds <em>p</em> depends on how the tightening
+direction sits relative to the baseline's own principal axes. On this panel's geometry it rises, to 36.4 at
+inflation 0.2; on the decaying geometry it falls, to 8.5 against a baseline of 10. Tightening the dependence
+structure can move an observation <em>closer</em> to the baseline mean in the baseline's own metric, and a
+one-sided upper-tail test then has power below chance by construction.</p>
+
+<p>Because this was found rather than predicted, the study offers a repair and measures it rather than
+merely noting the hazard. Each distance is mapped to its percentile in the surrogate null and scored by how
+far that percentile sits from the middle, so an improbably <em>small</em> distance counts as evidence exactly
+as an improbably large one does. Fig. 4 shows what that buys and what it costs.</p>
+
+<figure>
+  <img src="figs/fig4_sign_problem.png" alt="One-sided against two-sided AUC on covariance-inflation anomalies in two baseline geometries">
+  <figcaption><span class="lbl">Fig. 4.</span> One-sided against two-sided scoring, on covariance-inflation
+anomalies, in two baseline geometries. Where the one-sided test is wrong-signed, scoring both tails recovers
+most of what was lost.</figcaption>
+</figure>
+
+<p>In the decaying geometry the two-sided score lifts AUC from 0.241 to 0.639, a gain of 0.397. The price is
+paid where it should be: against a pure mean shift the two-sided test is worse by 0.09 to 0.094 AUC in both
+geometries, because it spends half its false-positive budget on a tail where nothing is happening. Neither
+test dominates, and the study recommends neither; it recommends knowing which one is being used and why.</p>
+
+<h3>B. Dependence, dimension, and a prediction that failed</h3>
+
+<p class="noindent">Raising AR(1) dependence from 0 to 0.99 in both baseline and anomalies lowers the
+true-positive rate against a separation of 3.0 from 0.234 to 0.129, a drop of 0.105. <strong>The registered
+prediction was a drop of at least 0.20. It failed.</strong> The reason is worth keeping: the threshold here
+is calibrated on an equally autocorrelated clean sample, and that calibration absorbs most of the damage.
+Autocorrelation devastates nominal <em>size</em>, as Section V showed at 87&times;, while costing
+comparatively little <em>power</em> once size is fixed empirically. Those are different failures and the
+prediction conflated them.</p>
+
+<p>Raising dimension from 5 to 40 at fixed separation lowers mean-shift AUC from 0.906 to 0.734 and
+true-positive rate from 0.381 to 0.087: more features is worse, at a fixed amount of signal. Baseline length
+between 125 and 2,000 observations matters little for a mean shift (AUC 0.829 to 0.854) and more for
+inflation (0.713 to 0.768).</p>
+
+<h2>VII. The Real Dependency Network</h2>
+
+<p class="noindent">The detector is now run on the real panel: baseline on the first 500 feature rows,
+scoring on the remaining 1,888, threshold read off the 120 surrogate panels at 1%.</p>
+
+<p>At the surrogate-calibrated threshold the detector flags 674 of 1,888 days, 35.7% of the out-of-sample
+period, in 30 runs. At the nominal chi-squared threshold it flags 60.8%. Neither is an alert queue.</p>
+
+<figure>
+  <img src="figs/fig5_timeline.png" alt="Squared Mahalanobis distance over time with flagged stretches, and mean absolute correlation beneath">
+  <figcaption><span class="lbl">Fig. 5.</span> Squared Mahalanobis distance out of sample, with the
+surrogate-calibrated 1% threshold and flagged stretches shaded; mean absolute correlation beneath. The two
+longest episodes sit on opposite sides of the sample mean.</figcaption>
+</figure>
+
+<p>The registered prediction was that flags would be regimes rather than events, operationalised as a median
+run length above 10 days. <strong>The median run length is 4.0 days and the prediction failed as
+stated.</strong> It failed on a badly chosen statistic: the mean run length is 22.5 days, the longest run is
+223 days, and three runs account for more than half of all flagged days. The distribution is so skewed that
+its median describes none of it. The substantive claim &mdash; that this detector marks regimes and not
+events &mdash; is supported by every other summary of the same runs, and the paper reports the failure
+because the prediction was registered in that form and a prediction rescued by a change of statistic after
+the fact is not a prediction.</p>
+
+<p>The two longest episodes are instructive about sign. The 99-day run beginning 9 March 2020 carries the
+largest distance in the sample, with mean absolute correlation of 0.652 against a sample mean of 0.339: the
+network coupled. The 223-day run beginning 26 January 2026 runs to the end of the sample with mean absolute
+correlation of 0.255: the network <em>de</em>coupled. Both exceed the same one-sided threshold, because the
+Mahalanobis distance is a quadratic form and is indifferent to direction in feature space. A reader who takes
+a flag to mean "correlations are spiking" will be right about one of these episodes and exactly wrong about
+the other.</p>
+
+<h3>A. One rolling standard deviation</h3>
+
+<p class="noindent">The question the whole construction exists to answer is whether the dependency graph
+carries anything an ordinary volatility measure does not. Days are labelled stressed when the equal-weight
+index sits more than 10% below its trailing 252-day peak, which is a path quantity rather than a dispersion
+quantity, so that the benchmark is not being compared against itself. There are 419 such days.</p>
+
+<figure>
+  <img src="figs/fig6_benchmark.png" alt="AUC at identifying drawdown-stress days for three feature sets and a volatility benchmark">
+  <figcaption><span class="lbl">Fig. 6.</span> AUC at identifying drawdown-stress days. The univariate benchmark
+is a single rolling standard deviation of the equal-weight index.</figcaption>
+</figure>
+
+<p>The ten-feature detector reaches AUC 0.556. The seven graph features alone reach 0.510, which is chance.
+The three activity features alone reach 0.649. A single rolling standard deviation reaches 0.892.</p>
+
+<p><strong>The registered prediction was that the network detector would not beat the volatility benchmark,
+with the difference under 0.05. The direction held and the bound failed, in the direction that makes the
+finding stronger:</strong> the gap is 0.336 and it runs against the elaborate detector. Ten features, a full
+covariance, shrinkage, surrogate calibration and a graph-theoretic feature design are collectively worse at
+this task than one number that takes a line of code. The graph features, which are the entire digital-network
+contribution and the thing the discipline's translation to markets is supposed to add, are individually
+indistinguishable from chance.</p>
+
+<h3>B. Coincident, not leading</h3>
+
+<p class="noindent">Rank correlation between the detector's score and realised volatility is 0.391 at 21 days
+prior, 0.468 at one day prior, 0.468 contemporaneously, 0.466 one day ahead and 0.372 at 21 days ahead. The
+profile is symmetric and peaks at zero. The detector is a contemporaneous measurement of volatility, with no
+asymmetry in either direction that would indicate lead or lag.</p>
+
+<p>Forward returns following a flag were compared against returns following no flag at horizons of 1, 5 and
+21 days, with significance from a circular block bootstrap at a 63-day block, which preserves the outcome
+series' autocorrelation so that the null is "these flags fell where they did by accident" rather than "these
+returns are independent", which they are not. The largest gap is 1.72 percentage points over 21 days, in
+favour of flagged days, at p = 0.128. No comparison at any horizon or feature set reaches p = 0.01.
+<strong>The registered prediction held.</strong> Note the sign: to the extent anything is there at all, days
+the detector flags are followed by slightly <em>higher</em> returns, which is the opposite of what an alarm
+is usually taken to mean.</p>
+
+<h2>VIII. The Cryptanalytic Half</h2>
+
+<p class="noindent">Key pairs were generated at 512, 1,024 and 2,048 bits and the identity
+M = C<sup>d</sup> (mod n) was exercised on 200 random residues each. It recovered the plaintext in 600 of 600
+trials, at an error of exactly zero. The number is computed rather than asserted so that it sits in the same
+table as the statistical error rates, produced the same way.</p>
+
+<p>The identity's preconditions are what matter. Exact inversion requires three things, and a market
+observable fails all three.</p>
+
+<p><em>A bijection on a finite message space.</em> Encryption maps a finite set onto itself invertibly, so
+every ciphertext has exactly one preimage and recovery is well posed before any computation begins. An
+observed price is a lossy projection of an unbounded and partly unobserved state &mdash; order flow,
+holdings, beliefs, exogenous news &mdash; onto one scalar. Distinct states produce identical observations
+routinely.</p>
+
+<p><em>Possession of the private exponent.</em> The identity is a statement about what <em>d</em> does, not a
+method of finding one. No object in a market plays that role. The nearest candidate, a full specification of
+the generating process, is not a short secret held by anyone; it is the realisation itself, available only
+afterwards.</p>
+
+<p><em>A trapdoor making d exist and be unique.</em> The modular structure guarantees that a <em>d</em>
+satisfying ed &equiv; 1 (mod &phi;(n)) exists, is unique, and inverts every ciphertext under that key. The map
+from market state to price is not injective and has no algebraic inverse. A parameter vector that reproduces
+one realisation does not reproduce the next &mdash; which in this series is an empirical result from the
+companion studies rather than a philosophical objection.</p>
+
+<h3>A. The size of the gap</h3>
+
+<p class="noindent">The difference can be made quantitative. For two equal-covariance Gaussians at
+Mahalanobis separation &delta;, no rule achieves an error below &Phi;(&minus;&delta;/2). The stress-day and
+calm-day feature means on this panel are separated by 3.69 in the baseline metric, which would imply a floor
+of 3.3%.</p>
+
+<p>That number should not be quoted, and the reason is itself a result. The detector's achieved AUC of 0.556
+corresponds, through the identity for two equal-covariance Gaussians, to an effective separation of 0.199 and
+an error of 46.0%. The two figures disagree by a factor of eighteen because the classes are not
+homoscedastic: the stress days scatter 2.57 times as widely as the baseline. A separation between class means
+is a statement about two points, and it overstates the separability of individual observations by as much as
+the within-class dispersions differ. Reported alone it would have implied a detector an order of magnitude
+better than the one actually built.</p>
+
+<p>So the comparison the paper closes on is between 0.0% and 46.0%, and the gap is not a gap in estimator
+quality. Better shrinkage, more features, longer baselines and two-sided scoring all move the second number by
+a few points and none of them approaches the first, because the first is the error of inverting a bijection
+whose key is held and the second is the error of ranking observations drawn from distributions that overlap.
+The two halves of cyber intelligence are not two points on a scale of difficulty. Only one of them is doing
+inference at all.</p>
+
+<h2>IX. Threats to Validity</h2>
+
+<p class="noindent"><em>The window length is a choice.</em> A 63-day window is one quarter; at 21 days
+pairwise correlations are noise-dominated and at 126 days a regime change takes half a year to appear. The
+choice was made before the runs and not revisited, but the results are not known to be insensitive to it, and
+that is a limitation rather than a defence.</p>
+
+<p><em>The stress label is a choice.</em> A 10% drawdown from a trailing 252-day peak is defensible and
+arbitrary. It was fixed in advance. A different threshold would move the benchmark comparison somewhat; it is
+implausible that it would close a gap of 0.336.</p>
+
+<p><em>Phase randomisation preserves second-order structure only.</em> The surrogates keep each name's power
+spectrum and destroy cross-sectional dependence. They do not reproduce non-Gaussian marginals exactly, so the
+measured inflation factors are estimates of the inflation attributable to overlap, autocorrelation and
+estimation error, not to every departure from the nominal model.</p>
+
+<p><em>The baseline is assumed clean and is not.</em> The first 500 feature rows span 2017 into mid-2019 and
+are treated as normal telemetry. They contain whatever they contain. This is the standard weakness of
+baseline methods and it is not repaired here.</p>
+
+<p><em>Sample covariance results are partial.</em> Where the unshrunk estimator could not be fitted, it is
+reported as not estimable rather than replaced. Its figures where it does fit are therefore conditioned on
+the panels where it happened to work, which is a favourable selection.</p>
+
+<p><em>One universe, one market, one decade.</em> Seventy-eight large US equities over ten years is one
+sample. Nothing here establishes how these results travel to other markets, other asset classes or other
+periods.</p>
+
+<h2>X. Conclusion</h2>
+
+<p class="noindent">The statistical half of cyber and digital network intelligence transfers to a market
+cleanly as machinery and poorly as intelligence. It transfers cleanly in that every step has a market
+analogue: a baseline of normal network behaviour, a multivariate distance, a threshold, an alert. It
+transfers poorly in that the resulting detector is beaten at its own task by a rolling standard deviation,
+AUC 0.556 against 0.892, with the graph-theoretic features that constitute the entire network contribution
+sitting at chance.</p>
+
+<p>Three findings generalise beyond this panel. The nominal threshold is unusable on overlapping windows and
+is wrong by a factor between 5 and 16 on these features, so a detector calibrated from a chi-squared table
+will fire on a third to two thirds of clean days. A feature set assembled from graph statistics can be very
+nearly one-dimensional &mdash; here 62% of variance in one direction and a sample covariance that will not
+invert on 37% of clean panels &mdash; so its apparent multivariate richness is not real. And the direction of
+the test matters: against dependence-change anomalies the one-sided upper-tail test can be wrong-signed
+rather than merely weak, reaching AUC 0.241 where a two-sided score against the surrogate null reaches 0.639.</p>
+
+<p>The algebraic half does not transfer at all, and the useful part of saying so is the size of the
+difference. Exact inversion returned the plaintext in 600 of 600 trials at an error of exactly zero; the best
+statistical detector built here operates at an error of 46%. Between those two numbers lies the whole
+distance between holding a key and estimating a baseline. The vocabulary of decoding, applied to markets,
+promises the first and delivers the second, and the promise is worth retiring.</p>
+
+<h2>Reproducibility</h2>
+
+<p class="noindent">Code, data and every result table are at
+<a href="https://github.com/heroza2000/cybint-research">github.com/heroza2000/cybint-research</a> under the MIT
+licence. <code>PREREGISTRATION.txt</code> was committed before the first run and records the criteria and the
+six predictions; <code>FINDINGS.txt</code> records which held. Running
+<code>scripts/make_surrogates.py</code> followed by <code>run_calibration.py</code>,
+<code>run_detection_power.py</code>, <code>run_two_sided.py</code>, <code>run_real.py</code>,
+<code>run_crypto.py</code> and <code>make_figures.py</code> reproduces every number and figure in this paper
+from the cached panel. Seeds are fixed throughout.</p>
+
+<h2>References</h2>
+
+<p>[1] P. C. Mahalanobis, "On the generalised distance in statistics," <em>Proceedings of the
+National Institute of Sciences of India</em>, vol. 2, no. 1, pp. 49&ndash;55, 1936.</p>
+<p>[2] G. Chow, E. Jacquier, M. Kritzman and K. Lowry, "Optimal portfolios in good times and
+bad," <em>Financial Analysts Journal</em>, vol. 55, no. 3, pp. 65&ndash;73, 1999.</p>
+<p>[3] M. Kritzman and Y. Li, "Skulls, financial turbulence, and risk management,"
+<em>Financial Analysts Journal</em>, vol. 66, no. 5, pp. 30&ndash;41, 2010.</p>
+<p>[4] M. Kritzman, Y. Li, S. Page and R. Rigobon, "Principal components as a measure of systemic
+risk," <em>Journal of Portfolio Management</em>, vol. 37, no. 4, pp. 112&ndash;126, 2011.</p>
+<p>[5] D. E. Denning, "An intrusion-detection model," <em>IEEE Transactions on Software
+Engineering</em>, vol. SE-13, no. 2, pp. 222&ndash;232, 1987.</p>
+<p>[6] V. Chandola, A. Banerjee and V. Kumar, "Anomaly detection: a survey," <em>ACM Computing
+Surveys</em>, vol. 41, no. 3, 2009.</p>
+<p>[7] H. Hotelling, "The generalization of Student's ratio," <em>Annals of Mathematical
+Statistics</em>, vol. 2, no. 3, pp. 360&ndash;378, 1931.</p>
+<p>[8] S. S. Wilks, "Multivariate statistical outliers," <em>Sankhy&#257;: The Indian Journal of
+Statistics, Series A</em>, vol. 25, no. 4, pp. 407&ndash;426, 1963.</p>
+<p>[9] O. Ledoit and M. Wolf, "A well-conditioned estimator for large-dimensional covariance
+matrices," <em>Journal of Multivariate Analysis</em>, vol. 88, no. 2, pp. 365&ndash;411, 2004.</p>
+<p>[10] L. Laloux, P. Cizeau, J.-P. Bouchaud and M. Potters, "Noise dressing of financial
+correlation matrices," <em>Physical Review Letters</em>, vol. 83, no. 7, pp. 1467&ndash;1470, 1999.</p>
+<p>[11] V. A. Mar&#269;enko and L. A. Pastur, "Distribution of eigenvalues for some sets of random
+matrices," <em>Mathematics of the USSR-Sbornik</em>, vol. 1, no. 4, pp. 457&ndash;483, 1967.</p>
+<p>[12] R. N. Mantegna, "Hierarchical structure in financial markets," <em>The European Physical
+Journal B</em>, vol. 11, no. 1, pp. 193&ndash;197, 1999.</p>
+<p>[13] J.-P. Onnela, A. Chakraborti, K. Kaski, J. Kert&eacute;sz and A. Kanto, "Dynamics of
+market correlations: taxonomy and portfolio analysis," <em>Physical Review E</em>, vol. 68, no. 5, 056110,
+2003.</p>
+<p>[14] J. Theiler, S. Eubank, A. Longtin, B. Galdrikian and J. D. Farmer, "Testing for
+nonlinearity in time series: the method of surrogate data," <em>Physica D</em>, vol. 58, nos. 1&ndash;4, pp.
+77&ndash;94, 1992.</p>
+<p>[15] R. L. Rivest, A. Shamir and L. Adleman, "A method for obtaining digital signatures and
+public-key cryptosystems," <em>Communications of the ACM</em>, vol. 21, no. 2, pp. 120&ndash;126, 1978.</p>
+<p>[16] H. Ozagho, "Pattern recognition for equity return series: what statistical decision theory
+can and cannot recover from ten years of daily data," SSRN working paper 7837361, 2026.</p>
+<p>[17] H. Ozagho, "Technical intelligence from observed market performance," SSRN working paper
+7827399, 2026.</p>
+<p>[18] H. Ozagho, "Measurement and signature intelligence for equity price series," SSRN working
+paper 7823378, 2026.</p>
+
+</div>
+</body>
+</html>

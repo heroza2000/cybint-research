@@ -1,0 +1,4 @@
+requested_bits,modulus_bits,public_exponent,trials,exact_recoveries,recovery_rate,error_rate
+512,511,65537,200,200,1.0,0.0
+1024,1024,65537,200,200,1.0,0.0
+2048,2048,65537,200,200,1.0,0.0

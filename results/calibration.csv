@@ -1,0 +1,55 @@
+setting,estimator,reference,n_baseline,p,nominal_fpr,achieved_fpr,inflation,note
+gaussian_iid,sample,chi2,250,10,0.01,0.017555,1.7555,
+gaussian_iid,sample,beta,250,10,0.01,0.020985,2.0985,
+gaussian_iid,sample,f,250,10,0.01,0.010385,1.0385,
+gaussian_ar09,sample,chi2,250,10,0.01,0.21829,21.829,
+gaussian_ar09,sample,beta,250,10,0.01,0.235895,23.589499999999997,
+gaussian_ar09,sample,f,250,10,0.01,0.175055,17.505499999999998,
+gaussian_ar099,sample,chi2,250,10,0.01,0.98671,98.67099999999999,
+gaussian_ar099,sample,beta,250,10,0.01,0.98799,98.799,
+gaussian_ar099,sample,f,250,10,0.01,0.98284,98.284,
+gaussian_iid,sample,chi2,500,10,0.01,0.014615,1.4615,
+gaussian_iid,sample,beta,500,10,0.01,0.015985,1.5984999999999998,
+gaussian_iid,sample,f,500,10,0.01,0.011275,1.1275,
+gaussian_ar09,sample,chi2,500,10,0.01,0.101215,10.1215,
+gaussian_ar09,sample,beta,500,10,0.01,0.106865,10.6865,
+gaussian_ar09,sample,f,500,10,0.01,0.087915,8.7915,
+gaussian_ar099,sample,chi2,500,10,0.01,0.88154,88.154,
+gaussian_ar099,sample,beta,500,10,0.01,0.8854,88.53999999999999,
+gaussian_ar099,sample,f,500,10,0.01,0.870535,87.0535,
+gaussian_iid,sample,chi2,1000,10,0.01,0.01153,1.153,
+gaussian_iid,sample,beta,1000,10,0.01,0.012315,1.2315,
+gaussian_iid,sample,f,1000,10,0.01,0.01001,1.001,
+gaussian_ar09,sample,chi2,1000,10,0.01,0.037825,3.7824999999999998,
+gaussian_ar09,sample,beta,1000,10,0.01,0.03924,3.9239999999999995,
+gaussian_ar09,sample,f,1000,10,0.01,0.03415,3.415,
+gaussian_ar099,sample,chi2,1000,10,0.01,0.73761,73.761,
+gaussian_ar099,sample,beta,1000,10,0.01,0.74121,74.121,
+gaussian_ar099,sample,f,1000,10,0.01,0.728675,72.86749999999999,
+surrogate_all,sample,chi2,500,10,0.01,0.1637419157002676,16.37419157002676,76/120 panels fitted; 44 unfittable; cond=187
+surrogate_all,sample,beta,500,10,0.01,0.1690245874219447,16.90245874219447,76/120 panels fitted; 44 unfittable; cond=187
+surrogate_all,sample,f,500,10,0.01,0.1493853144513827,14.93853144513827,76/120 panels fitted; 44 unfittable; cond=187
+surrogate_all,ledoit_wolf,chi2,500,10,0.01,0.11739495056497175,11.739495056497175,120/120 panels fitted; 0 unfittable; cond=120
+surrogate_all,ledoit_wolf,beta,500,10,0.01,0.12179996468926553,12.179996468926554,120/120 panels fitted; 0 unfittable; cond=120
+surrogate_all,ledoit_wolf,f,500,10,0.01,0.10625882768361582,10.625882768361581,120/120 panels fitted; 0 unfittable; cond=120
+surrogate_all,diagonal,chi2,500,10,0.01,0.13118820621468927,13.118820621468927,120/120 panels fitted; 0 unfittable; cond=1
+surrogate_all,diagonal,beta,500,10,0.01,0.1346442443502825,13.46442443502825,120/120 panels fitted; 0 unfittable; cond=1
+surrogate_all,diagonal,f,500,10,0.01,0.12201624293785311,12.201624293785311,120/120 panels fitted; 0 unfittable; cond=1
+surrogate_graph_only,sample,chi2,500,7,0.01,0.06653518064228367,6.653518064228367,76/120 panels fitted; 44 unfittable; cond=162
+surrogate_graph_only,sample,beta,500,7,0.01,0.06851444023193577,6.851444023193577,76/120 panels fitted; 44 unfittable; cond=162
+surrogate_graph_only,sample,f,500,7,0.01,0.06203306199821588,6.203306199821588,76/120 panels fitted; 44 unfittable; cond=162
+surrogate_graph_only,ledoit_wolf,chi2,500,7,0.01,0.058200918079096046,5.820091807909605,120/120 panels fitted; 0 unfittable; cond=98
+surrogate_graph_only,ledoit_wolf,beta,500,7,0.01,0.059966454802259886,5.996645480225989,120/120 panels fitted; 0 unfittable; cond=98
+surrogate_graph_only,ledoit_wolf,f,500,7,0.01,0.054325564971751415,5.432556497175141,120/120 panels fitted; 0 unfittable; cond=98
+surrogate_graph_only,diagonal,chi2,500,7,0.01,0.11307379943502825,11.307379943502825,120/120 panels fitted; 0 unfittable; cond=1
+surrogate_graph_only,diagonal,beta,500,7,0.01,0.11504237288135594,11.504237288135593,120/120 panels fitted; 0 unfittable; cond=1
+surrogate_graph_only,diagonal,f,500,7,0.01,0.10862464689265537,10.862464689265536,120/120 panels fitted; 0 unfittable; cond=1
+surrogate_activity_only,sample,chi2,500,3,0.01,0.09051024011299436,9.051024011299436,120/120 panels fitted; 0 unfittable; cond=56
+surrogate_activity_only,sample,beta,500,3,0.01,0.09246998587570622,9.246998587570621,120/120 panels fitted; 0 unfittable; cond=56
+surrogate_activity_only,sample,f,500,3,0.01,0.08708951271186441,8.708951271186441,120/120 panels fitted; 0 unfittable; cond=56
+surrogate_activity_only,ledoit_wolf,chi2,500,3,0.01,0.07809410310734463,7.809410310734463,120/120 panels fitted; 0 unfittable; cond=48
+surrogate_activity_only,ledoit_wolf,beta,500,3,0.01,0.07974929378531073,7.974929378531073,120/120 panels fitted; 0 unfittable; cond=48
+surrogate_activity_only,ledoit_wolf,f,500,3,0.01,0.07506620762711864,7.506620762711864,120/120 panels fitted; 0 unfittable; cond=48
+surrogate_activity_only,diagonal,chi2,500,3,0.01,0.07588718220338983,7.588718220338983,120/120 panels fitted; 0 unfittable; cond=1
+surrogate_activity_only,diagonal,beta,500,3,0.01,0.07714954096045197,7.714954096045197,120/120 panels fitted; 0 unfittable; cond=1
+surrogate_activity_only,diagonal,f,500,3,0.01,0.07335805084745763,7.335805084745762,120/120 panels fitted; 0 unfittable; cond=1

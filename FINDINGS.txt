@@ -1,0 +1,123 @@
+FINDINGS -- CYBINT / DNINT study
+Written after the runs. PREREGISTRATION.txt was written before them and has
+not been edited.
+
+======================================================================
+VERDICT ON THE SIX REGISTERED PREDICTIONS
+======================================================================
+
+P1  Chi-squared over-rejects by at least a factor of 5.          HELD
+    On 120 phase-randomised panels, at nominal FPR 0.01:
+      all features, Ledoit-Wolf    0.1174   11.7x
+      all features, sample         0.1637   16.4x
+      graph only, Ledoit-Wolf      0.0582    5.8x
+    The best-behaved configuration is still 5.8x. Separately, on exactly
+    Gaussian features with AR(1) dependence at rho = 0.99 and a 500-point
+    baseline, the achieved rate is 0.871 -- 87x -- and raising the baseline
+    to 1,000 points only lowers it to 0.729. Autocorrelation, not
+    non-normality, is the dominant cause.
+
+P2  Median flagged run length exceeds 10 trading days.           FAILED
+    Median run length is 4.0 days (all features, Ledoit-Wolf).
+    The prediction failed on a badly chosen statistic. Mean run length is
+    22.5 days, the longest run is 223 days, 674 of 1,888 out-of-sample days
+    are flagged, and three runs account for more than half of them. The
+    substantive claim -- regimes, not events -- survives under every other
+    summary of the same runs. It is reported as failed because that is the
+    form it was registered in.
+
+P3  Covariance inflation detected materially worse than a mean
+    shift at comparable expected distance, and diagonal AUC
+    below 0.60 against inflation.                                HELD
+    At expected squared distance near 16.5: mean shift AUC 0.773,
+    inflation AUC 0.654. Diagonal estimator against inflation: AUC 0.44 to
+    0.51 at every magnitude tested, including magnitudes whose expected
+    squared distance is ten times the baseline's.
+
+P4  Network detector will not beat the volatility benchmark,
+    difference under 0.05.                     DIRECTION HELD, BOUND FAILED
+    AUC at identifying drawdown-stress days:
+      rolling standard deviation (1 feature)   0.892
+      activity features (3)                    0.649
+      all network features (10)                0.556
+      graph features alone (7)                 0.510   (chance)
+    The gap is 0.336, not under 0.05, and it runs against the elaborate
+    detector. The prediction was right about which side would win and badly
+    wrong about the margin, in the direction that strengthens the paper.
+
+P5  Flags coincide with or lag volatility; no forward return
+    information at the 1 percent level.                          HELD
+    Rank correlation of score against realised volatility: 0.391 at -21
+    days, 0.468 at -1, 0.468 at 0, 0.466 at +1, 0.372 at +21. Symmetric,
+    peaked at zero, no lead.
+    Forward returns after a flag, block bootstrap at a 63-day block: the
+    largest gap is +1.72 points over 21 days at p = 0.128. Nothing at any
+    horizon or feature set reaches p = 0.01. The sign is positive: flagged
+    days are followed by slightly higher returns, not lower.
+
+P6  AR(1) at rho = 0.99 costs at least 0.20 of true-positive
+    rate at separation 3.                                        FAILED
+    The cost is 0.105 (TPR 0.234 at rho = 0, 0.129 at rho = 0.99).
+    The prediction conflated size and power. Autocorrelation devastates
+    nominal size (87x, above) while costing comparatively little power once
+    the threshold is calibrated empirically on an equally autocorrelated
+    clean sample. Those are different failures.
+
+======================================================================
+FINDINGS THAT WERE NOT PREDICTED
+======================================================================
+
+U1  The ten features are very nearly one feature.
+    Feature correlation matrix condition number 13,873. Leading eigenvector
+    carries 62% of variance, first three carry 87%. Mean absolute
+    correlation and the absorption ratio correlate at 0.998; edge density
+    at 0.98; degree Gini at -0.97. Only edge turnover is substantially
+    independent. Seven graph statistics chosen to describe different
+    aspects of a network substantially measure one thing.
+
+U2  The sample covariance is not estimable on clean data.
+    Rank-deficient on 44 of 120 surrogate panels (37%). It has no
+    false-positive rate to report on those panels and a pseudo-inverse
+    would manufacture one.
+
+U3  The one-sided test can be wrong-signed, not merely weak.
+    Against covariance inflation at factor 0.5 in a decaying-correlation
+    baseline, the Ledoit-Wolf detector reaches AUC 0.241. Expected squared
+    distance under inflation is tr(S^-1 S_anom), which falls to 8.5 against
+    a baseline of 10 in that geometry and rises to 36.4 in this panel's.
+    Tightening dependence can move an observation closer to the baseline
+    mean in the baseline's own metric.
+    Scoring both tails against the surrogate null lifts 0.241 to 0.639,
+    a gain of 0.397, at a cost of 0.09 to 0.094 AUC against a mean shift.
+
+U4  Mean separation badly overstates separability here.
+    Stress and calm feature means are 3.69 Mahalanobis units apart, which
+    would imply a 3.3% error floor. Achieved AUC 0.556 corresponds to an
+    effective separation of 0.199 and an error of 46.0%. The classes are
+    not homoscedastic: stress days scatter 2.57 times as widely as the
+    baseline. Quoting the mean separation alone would have implied a
+    detector an order of magnitude better than the one built.
+
+U5  The two longest flagged episodes have opposite sign.
+    9 March 2020, 99 days, mean |correlation| 0.652 -- the network coupled.
+    26 January 2026, 223 days, mean |correlation| 0.255 -- it decoupled.
+    Both exceed the same one-sided threshold, because the Mahalanobis
+    distance is a quadratic form and is indifferent to direction in feature
+    space. "Flag" does not mean "correlations are spiking".
+
+======================================================================
+THE CRYPTANALYTIC HALF
+======================================================================
+
+The decryption identity M = C^d mod n was exercised on 200 random residues
+at each of 512, 1,024 and 2,048 bits: 600 of 600 exact recoveries, error
+exactly 0.0. No key derivation, factoring or attack of any kind is involved
+or claimed; the identity presupposes the private exponent.
+
+Its three preconditions -- a bijection on a finite message space, possession
+of the private exponent, and a trapdoor making that exponent exist and be
+unique -- all fail for a market observable, for the reasons set out in
+src/cybint/crypto.py and Section VIII of the paper.
+
+The closing comparison is 0.0% against 46.0%. That is not a gap in estimator
+quality.

@@ -1,0 +1,66 @@
+PRE-REGISTRATION -- CYBINT / DNINT study
+Written before any result in this repository was computed.
+Date: 2026-12-28
+
+This file is committed before the first run and is not edited afterwards.
+Whatever the runs produce, the criteria below are the ones the paper uses and
+the predictions below are the ones it reports, held or failed.
+
+--------------------------------------------------------------------------
+1. DECISION CRITERIA  (fixed; never moved)
+--------------------------------------------------------------------------
+
+Operating point:        false-positive rate = 0.01, always, everywhere.
+
+    detected    <=>  true-positive rate >= 0.80 at FPR = 0.01
+    detectable  <=>  ROC AUC >= 0.70
+
+"Detected" and "detectable" are different claims. A detector that ranks
+anomalies above baseline but cannot be thresholded usefully is detectable and
+not detected, and the paper will say so rather than redefining detection to
+match whatever it finds.
+
+Threshold calibration on real data is EMPIRICAL, from surrogates. The nominal
+chi-squared / Beta / F thresholds are reported for comparison only and are
+never used to make a decision about a real day.
+
+Baseline covariance shrinkage, where used, is Ledoit-Wolf with the intensity
+reported alongside every result that depends on it.
+
+--------------------------------------------------------------------------
+2. PREDICTIONS  (recorded now; to be reported whether or not they hold)
+--------------------------------------------------------------------------
+
+P1. The chi-squared threshold, which is what the textbook formula invites, will
+    over-reject on real network features at nominal FPR 0.01 by at least a
+    factor of 5.
+
+P2. The level detector will flag contiguous stretches rather than isolated
+    days: median length of a flagged run will exceed 10 trading days.
+
+P3. Covariance inflation will be detected materially worse than a mean shift
+    of comparable expected squared distance, and the diagonal covariance
+    estimator will be close to useless against it (AUC < 0.60), since by
+    construction it discards the only thing that moved.
+
+P4. On real data the full network detector will NOT beat a univariate
+    realised-volatility detector at separating high-stress days: the
+    difference in AUC will be under 0.05.
+
+P5. Flags will coincide with or lag volatility rather than lead it. Mean
+    forward 5-day return following a flag will not be distinguishable from
+    unconditional at the 1 percent level once the surrogate null is used.
+
+P6. AR(1) dependence in the baseline at rho = 0.99 will cost at least 0.20 of
+    true-positive rate at delta = 3 relative to rho = 0.
+
+--------------------------------------------------------------------------
+3. WHAT WOULD MAKE THE STUDY WRONG
+--------------------------------------------------------------------------
+
+If the network features beat the volatility benchmark by a wide margin, P4 is
+wrong and the paper's central negative claim collapses; that result would be
+reported as the headline instead.
+
+If the empirical and nominal thresholds agree, the methodological half of the
+paper has nothing to say and should be cut rather than hedged.

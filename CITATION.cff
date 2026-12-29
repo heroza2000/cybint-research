@@ -1,0 +1,62 @@
+cff-version: 1.2.0
+message: "If you use this software or its results, please cite it as below."
+title: "CYBINT: statistical network-anomaly detection on an equity dependency network"
+abstract: >-
+  A three-part cyber and digital network intelligence study on 78 US equities
+  over 2,513 trading days. Part one plants anomalies of known Mahalanobis
+  magnitude in two geometries -- mean shift and covariance inflation -- and
+  measures detection against criteria fixed in advance. Part two runs the same
+  detector on the real dependency network, summarised each day by seven
+  correlation-graph features and three activity levels, with every threshold
+  calibrated on phase-randomised surrogate panels. Part three states the
+  modular-exponentiation decryption identity and audits which of its
+  preconditions a market observable fails. The nominal chi-squared threshold
+  over-rejects by a factor between 5 and 16; the ten features carry 62 percent
+  of their variance in one direction and the unshrunk sample covariance is
+  rank-deficient on 37 percent of clean panels; a per-feature detector is blind
+  to dependence change and the one-sided test can be wrong-signed rather than
+  weak; and on real data the whole apparatus is beaten by a single rolling
+  standard deviation, 0.556 against 0.892 AUC.
+type: software
+license: MIT
+version: 0.1.0
+date-released: "2026-12-28"
+repository-code: "https://github.com/heroza2000/cybint-research"
+authors:
+  - family-names: Ozagho
+    given-names: Hero
+    orcid: "https://orcid.org/0009-0005-2220-325X"
+    affiliation: "Ozagho Innovations LLC"
+keywords:
+  - anomaly detection
+  - Mahalanobis distance
+  - network intelligence
+  - correlation networks
+  - surrogate data
+  - threshold calibration
+  - cryptography
+references:
+  - type: article
+    title: "Pattern recognition for equity return series: what statistical decision theory can and cannot recover from ten years of daily data"
+    authors:
+      - family-names: Ozagho
+        given-names: Hero
+    url: "https://ssrn.com/abstract=7837361"
+  - type: article
+    title: "Technical intelligence from observed market performance"
+    authors:
+      - family-names: Ozagho
+        given-names: Hero
+    url: "https://ssrn.com/abstract=7827399"
+  - type: article
+    title: "Measurement and signature intelligence for equity price series"
+    authors:
+      - family-names: Ozagho
+        given-names: Hero
+    url: "https://ssrn.com/abstract=7823378"
+  - type: article
+    title: "Financial intelligence from institutional ownership networks"
+    authors:
+      - family-names: Ozagho
+        given-names: Hero
+    url: "https://ssrn.com/abstract=7826598"
